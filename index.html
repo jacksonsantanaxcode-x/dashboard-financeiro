@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Financeiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root{
+    --pink:#EC4899;
+    --pink-dark:#BE185D;
+    --pink-light:#FCE7F3;
+    --lilac:#A78BFA;
+    --lilac-dark:#7C3AED;
+    --lilac-light:#EDE9FE;
+    --fuchsia:#D946EF;
+    --rose:#FB7185;
+    --bg:#FBF6FB;
+    --white:#FFFFFF;
+    --text:#3A2547;
+    --text-soft:#8A7796;
+    --border:#F1E4F1;
+    --green:#15803D;
+    --green-bg:#ECFDF3;
+    --red:#DC2626;
+    --red-bg:#FEF2F2;
+    --shadow:0 4px 16px rgba(167,86,200,0.10);
+    --shadow-hover:0 10px 28px rgba(167,86,200,0.16);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .container{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 24px 60px;
+  }
+
+  /* ---------- HEADER ---------- */
+  .header{
+    position:relative;
+    background:linear-gradient(135deg,var(--pink) 0%, var(--fuchsia) 45%, var(--lilac) 100%);
+    border-radius:20px;
+    padding:32px 36px;
+    color:var(--white);
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    margin-bottom:28px;
+  }
+  .header::before, .header::after{
+    content:"";
+    position:absolute;
+    border-radius:50%;
+    filter:blur(40px);
+    opacity:0.35;
+    pointer-events:none;
+  }
+  .header::before{
+    width:260px;height:260px;
+    background:#FFFFFF;
+    top:-120px; right:-60px;
+  }
+  .header::after{
+    width:220px;height:220px;
+    background:var(--lilac-light);
+    bottom:-110px; left:30%;
+  }
+  .header-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
+    position:relative;
+    z-index:2;
+  }
+  .header-titles h1{
+    font-size:28px;
+    font-weight:800;
+    letter-spacing:-0.3px;
+  }
+  .header-titles p{
+    margin-top:6px;
+    font-size:14px;
+    opacity:0.92;
+    font-weight:500;
+  }
+  .badge-demo{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:rgba(255,255,255,0.22);
+    border:1px solid rgba(255,255,255,0.4);
+    border-radius:999px;
+    padding:6px 14px;
+    font-size:12.5px;
+    font-weight:600;
+    margin-top:14px;
+  }
+  .header-actions{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:10px;
+  }
+  .period-chip{
+    background:rgba(255,255,255,0.2);
+    border:1px solid rgba(255,255,255,0.4);
+    border-radius:10px;
+    padding:8px 14px;
+    font-size:13px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .btn-print{
+    background:var(--white);
+    color:var(--pink-dark);
+    border:none;
+    border-radius:10px;
+    padding:10px 18px;
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.12);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-print:hover{ transform:translateY(-1px); box-shadow:0 6px 14px rgba(0,0,0,0.18); }
+  .sparkline{
+    position:absolute;
+    bottom:0; left:0;
+    width:100%; height:60px;
+    z-index:1;
+    opacity:0.5;
+  }
+
+  /* ---------- KPI CARDS ---------- */
+  .kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    gap:18px;
+    margin-bottom:28px;
+  }
+  .kpi-card{
+    background:var(--white);
+    border-radius:16px;
+    padding:20px;
+    box-shadow:var(--shadow);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .kpi-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow-hover); }
+  .kpi-icon{
+    width:40px;height:40px;
+    border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:14px;
+  }
+  .kpi-icon svg{ width:20px; height:20px; }
+  .kpi-label{
+    font-size:13px;
+    color:var(--text-soft);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .kpi-value{
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:-0.3px;
+    margin-bottom:10px;
+  }
+  .kpi-delta{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    font-size:12.5px;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:999px;
+  }
+  .kpi-delta.up{ color:var(--green); background:var(--green-bg); }
+  .kpi-delta.down{ color:var(--red); background:var(--red-bg); }
+  .kpi-delta-note{
+    font-size:11px;
+    color:var(--text-soft);
+    font-weight:500;
+    margin-left:6px;
+  }
+
+  /* ---------- CHARTS ---------- */
+  .charts-grid{
+    display:grid;
+    grid-template-columns:1.6fr 1fr;
+    gap:18px;
+    margin-bottom:28px;
+  }
+  .chart-card{
+    background:var(--white);
+    border-radius:16px;
+    padding:22px;
+    box-shadow:var(--shadow);
+  }
+  .chart-card h3{
+    font-size:15.5px;
+    font-weight:700;
+    margin-bottom:4px;
+  }
+  .chart-card .chart-sub{
+    font-size:12.5px;
+    color:var(--text-soft);
+    margin-bottom:16px;
+  }
+  .chart-canvas-wrap{ position:relative; height:280px; }
+
+  /* ---------- TABLE ---------- */
+  .table-card{
+    background:var(--white);
+    border-radius:16px;
+    padding:22px;
+    box-shadow:var(--shadow);
+  }
+  .table-card h3{ font-size:15.5px; font-weight:700; margin-bottom:4px; }
+  .table-card .chart-sub{ font-size:12.5px; color:var(--text-soft); margin-bottom:16px; }
+  .table-wrap{
+    max-height:380px;
+    overflow-y:auto;
+    border:1px solid var(--border);
+    border-radius:12px;
+  }
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  thead th{
+    position:sticky; top:0;
+    background:var(--pink-light);
+    color:var(--pink-dark);
+    text-align:left;
+    padding:11px 14px;
+    font-weight:700;
+    font-size:12.5px;
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+  }
+  tbody td{
+    padding:9px 14px;
+    border-bottom:1px solid var(--border);
+    color:var(--text);
+  }
+  tbody tr:nth-child(even){ background:#FDFAFD; }
+  tbody tr:hover{ background:var(--lilac-light); }
+  td.num{ text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+  td.positive{ color:var(--green); }
+  td.negative{ color:var(--red); }
+
+  .footer-note{
+    text-align:center;
+    margin-top:24px;
+    font-size:12px;
+    color:var(--text-soft);
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:900px){
+    .kpi-grid{ grid-template-columns:repeat(2, 1fr); }
+    .charts-grid{ grid-template-columns:1fr; }
+  }
+  @media (max-width:520px){
+    .kpi-grid{ grid-template-columns:1fr; }
+    .header{ padding:24px 20px; }
+    .header-top{ flex-direction:column; }
+    .header-actions{ align-items:flex-start; width:100%; }
+    .btn-print{ width:100%; justify-content:center; }
+  }
+
+  /* ---------- PRINT ---------- */
+  @media print{
+    body{ background:#fff; }
+    .container{ padding:0; max-width:100%; }
+    .header{ background:#fff !important; color:var(--text) !important; box-shadow:none; border:1px solid var(--border); }
+    .header::before, .header::after, .sparkline{ display:none; }
+    .header-titles p{ color:var(--text-soft); }
+    .badge-demo{ background:var(--pink-light) !important; color:var(--pink-dark) !important; border-color:var(--pink-light) !important; }
+    .period-chip{ background:var(--lilac-light) !important; color:var(--lilac-dark) !important; border-color:var(--lilac-light) !important; }
+    .btn-print{ display:none !important; }
+    .kpi-card, .chart-card, .table-card{ box-shadow:none; border:1px solid var(--border); page-break-inside:avoid; }
+    .table-wrap{ max-height:none; overflow:visible; }
+    thead th{ position:static; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header class="header">
+    <svg class="sparkline" viewBox="0 0 1180 60" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points="0,45 100,38 200,42 300,28 400,33 500,20 600,26 700,14 800,18 900,8 1000,12 1100,4 1180,2"
+        fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="header-top">
+      <div class="header-titles">
+        <h1>Dashboard Financeiro</h1>
+        <p>Visão geral de receitas, despesas e lucratividade do período</p>
+        <span class="badge-demo">📊 Dados fictícios — exemplo para demonstração</span>
+      </div>
+      <div class="header-actions">
+        <span class="period-chip" id="periodChip">Período: Últimos 30 dias</span>
+        <button class="btn-print" onclick="window.print()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Salvar como PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon" style="background:var(--pink-light); color:var(--pink-dark);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-8"/><path d="M14 7h7v7"/></svg>
+      </div>
+      <div class="kpi-label">Receita total</div>
+      <div class="kpi-value" id="kpiReceita">—</div>
+      <span class="kpi-delta" id="kpiReceitaDelta">—</span>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon" style="background:var(--lilac-light); color:var(--lilac-dark);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 7 8"/><path d="M14 17h7v-7"/></svg>
+      </div>
+      <div class="kpi-label">Despesas totais</div>
+      <div class="kpi-value" id="kpiDespesas">—</div>
+      <span class="kpi-delta" id="kpiDespesasDelta">—</span>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon" style="background:#FAE8FF; color:var(--fuchsia);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 6V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2"/><circle cx="17" cy="12.5" r="1.6"/></svg>
+      </div>
+      <div class="kpi-label">Lucro líquido</div>
+      <div class="kpi-value" id="kpiLucro">—</div>
+      <span class="kpi-delta" id="kpiLucroDelta">—</span>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon" style="background:var(--lilac-light); color:var(--lilac-dark);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+      </div>
+      <div class="kpi-label">Margem de lucro</div>
+      <div class="kpi-value" id="kpiMargem">—</div>
+      <span class="kpi-delta" id="kpiMargemDelta">—</span>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon" style="background:var(--pink-light); color:var(--pink-dark);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </div>
+      <div class="kpi-label">Fluxo de caixa</div>
+      <div class="kpi-value" id="kpiFluxo">—</div>
+      <span class="kpi-delta" id="kpiFluxoDelta">—</span>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3>Receita vs. despesas — evolução diária</h3>
+      <div class="chart-sub">Últimos 30 dias</div>
+      <div class="chart-canvas-wrap"><canvas id="lineChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Despesas por categoria</h3>
+      <div class="chart-sub">Composição do período</div>
+      <div class="chart-canvas-wrap"><canvas id="doughnutChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <h3>Resumo diário</h3>
+    <div class="chart-sub">Receita, despesas, lucro e margem de cada dia do período</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Data</th><th style="text-align:right">Receita</th><th style="text-align:right">Despesas</th><th style="text-align:right">Lucro líquido</th><th style="text-align:right">Margem</th></tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="footer-note">Dashboard de exemplo gerado com dados fictícios — substitua pelos números reais quando quiser usar com um cliente.</p>
+
+</div>
+
+<script>
+  // ---------- DADOS (fictícios) ----------
+  const dailyData = [
+    {date:'18/05', receita:9200,  despesas:6100},
+    {date:'19/05', receita:9450,  despesas:6050},
+    {date:'20/05', receita:8700,  despesas:5980},
+    {date:'21/05', receita:10100, despesas:6420},
+    {date:'22/05', receita:10350, despesas:6500},
+    {date:'23/05', receita:7600,  despesas:5200},
+    {date:'24/05', receita:6900,  despesas:4800},
+    {date:'25/05', receita:9800,  despesas:6300},
+    {date:'26/05', receita:10200, despesas:6450},
+    {date:'27/05', receita:9950,  despesas:6380},
+    {date:'28/05', receita:10600, despesas:6700},
+    {date:'29/05', receita:10850, despesas:6850},
+    {date:'30/05', receita:7950,  despesas:5400},
+    {date:'31/05', receita:7200,  despesas:4950},
+    {date:'01/06', receita:10400, despesas:6600},
+    {date:'02/06', receita:10700, despesas:6750},
+    {date:'03/06', receita:11050, despesas:6900},
+    {date:'04/06', receita:11300, despesas:7050},
+    {date:'05/06', receita:11500, despesas:7150},
+    {date:'06/06', receita:8300,  despesas:5650},
+    {date:'07/06', receita:7550,  despesas:5150},
+    {date:'08/06', receita:11200, despesas:7000},
+    {date:'09/06', receita:11450, despesas:7100},
+    {date:'10/06', receita:11700, despesas:7250},
+    {date:'11/06', receita:11950, despesas:7400},
+    {date:'12/06', receita:12200, despesas:7550},
+    {date:'13/06', receita:8950,  despesas:5950},
+    {date:'14/06', receita:8150,  despesas:5500},
+    {date:'15/06', receita:12450, despesas:7700},
+    {date:'16/06', receita:12700, despesas:7850},
+  ];
+
+  const expenseCategories = [
+    {label:'Pessoal',      value:80905, color:'#EC4899'},
+    {label:'Operacional',  value:46231, color:'#C084FC'},
+    {label:'Marketing',    value:30821, color:'#F472B6'},
+    {label:'Impostos',     value:25042, color:'#A78BFA'},
+    {label:'Outros',       value:9631,  color:'#F9A8D4'},
+  ];
+
+  // Investimento (capex) considerado no fluxo de caixa do período
+  const capex = 25000;
+
+  // Referência do período anterior (para calcular variação %)
+  const prevPeriod = { receita:267300, despesas:182100, fluxoCaixa:88400 };
+
+  // ---------- CÁLCULOS ----------
+  const totalReceita  = dailyData.reduce((s,d)=>s+d.receita,0);
+  const totalDespesas = dailyData.reduce((s,d)=>s+d.despesas,0);
+  const lucroLiquido  = totalReceita - totalDespesas;
+  const margem        = (lucroLiquido/totalReceita)*100;
+  const fluxoCaixa     = lucroLiquido - capex;
+
+  const prevLucro  = prevPeriod.receita - prevPeriod.despesas;
+  const prevMargem = (prevLucro/prevPeriod.receita)*100;
+
+  const varReceita  = ((totalReceita - prevPeriod.receita)/prevPeriod.receita)*100;
+  const varDespesas = ((totalDespesas - prevPeriod.despesas)/prevPeriod.despesas)*100;
+  const varLucro    = ((lucroLiquido - prevLucro)/prevLucro)*100;
+  const varMargemPP = margem - prevMargem;
+  const varFluxo     = ((fluxoCaixa - prevPeriod.fluxoCaixa)/prevPeriod.fluxoCaixa)*100;
+
+  // ---------- FORMATADORES ----------
+  const fmtMoeda = v => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(v);
+  const fmtPct   = v => `${v.toFixed(1).replace('.',',')}%`;
+
+  function deltaHtml(value, {invert=false, suffix='', isPP=false} = {}){
+    const isUp = value >= 0;
+    const good = invert ? !isUp : isUp;
+    const arrow = isUp ? '↑' : '↓';
+    const text = isPP ? `${arrow} ${Math.abs(value).toFixed(1).replace('.',',')} p.p.` : `${arrow} ${Math.abs(value).toFixed(1).replace('.',',')}%${suffix}`;
+    return {cls: good ? 'up' : 'down', text};
+  }
+
+  function setDelta(id, value, opts){
+    const {cls, text} = deltaHtml(value, opts);
+    const el = document.getElementById(id);
+    el.className = `kpi-delta ${cls}`;
+    el.textContent = text + ' vs. período anterior';
+  }
+
+  // ---------- PREENCHER KPIs ----------
+  document.getElementById('kpiReceita').textContent  = fmtMoeda(totalReceita);
+  document.getElementById('kpiDespesas').textContent = fmtMoeda(totalDespesas);
+  document.getElementById('kpiLucro').textContent    = fmtMoeda(lucroLiquido);
+  document.getElementById('kpiMargem').textContent   = fmtPct(margem);
+  document.getElementById('kpiFluxo').textContent    = fmtMoeda(fluxoCaixa);
+
+  setDelta('kpiReceitaDelta', varReceita);
+  setDelta('kpiDespesasDelta', varDespesas, {invert:true});
+  setDelta('kpiLucroDelta', varLucro);
+  setDelta('kpiMargemDelta', varMargemPP, {isPP:true});
+  setDelta('kpiFluxoDelta', varFluxo);
+
+  document.getElementById('periodChip').textContent = `Período: 18 mai – 16 jun 2026 (últimos 30 dias)`;
+
+  // ---------- TABELA ----------
+  const tbody = document.getElementById('tableBody');
+  dailyData.forEach(d=>{
+    const net = d.receita - d.despesas;
+    const m = (net/d.receita)*100;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${d.date}</td>
+      <td class="num">${fmtMoeda(d.receita)}</td>
+      <td class="num">${fmtMoeda(d.despesas)}</td>
+      <td class="num ${net>=0?'positive':'negative'}">${fmtMoeda(net)}</td>
+      <td class="num">${fmtPct(m)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // ---------- GRÁFICO DE LINHA ----------
+  new Chart(document.getElementById('lineChart'), {
+    type:'line',
+    data:{
+      labels:dailyData.map(d=>d.date),
+      datasets:[
+        {
+          label:'Receita',
+          data:dailyData.map(d=>d.receita),
+          borderColor:'#EC4899',
+          backgroundColor:'rgba(236,72,153,0.08)',
+          tension:0.35,
+          fill:true,
+          pointRadius:0,
+          borderWidth:2.5,
+        },
+        {
+          label:'Despesas',
+          data:dailyData.map(d=>d.despesas),
+          borderColor:'#A78BFA',
+          backgroundColor:'rgba(167,139,250,0.08)',
+          tension:0.35,
+          fill:true,
+          pointRadius:0,
+          borderWidth:2.5,
+        },
+      ]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{
+        legend:{ position:'top', align:'end', labels:{ usePointStyle:true, boxWidth:8, font:{family:'Inter', size:12} } },
+        tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${fmtMoeda(ctx.parsed.y)}` } }
+      },
+      scales:{
+        x:{ grid:{display:false}, ticks:{ font:{family:'Inter', size:11}, maxRotation:0, autoSkip:true, maxTicksLimit:10 } },
+        y:{ grid:{color:'#F1E4F1'}, ticks:{ font:{family:'Inter', size:11}, callback: v => 'R$ ' + (v/1000) + 'k' } }
+      }
+    }
+  });
+
+  // ---------- GRÁFICO DE ROSCA ----------
+  new Chart(document.getElementById('doughnutChart'), {
+    type:'doughnut',
+    data:{
+      labels:expenseCategories.map(c=>c.label),
+      datasets:[{
+        data:expenseCategories.map(c=>c.value),
+        backgroundColor:expenseCategories.map(c=>c.color),
+        borderWidth:2,
+        borderColor:'#FFFFFF',
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      cutout:'62%',
+      plugins:{
+        legend:{ position:'top', labels:{ usePointStyle:true, boxWidth:8, font:{family:'Inter', size:11.5}, padding:12 } },
+        tooltip:{ callbacks:{ label: ctx => ` ${ctx.label}: ${fmtMoeda(ctx.parsed)}` } }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
